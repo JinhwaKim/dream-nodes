@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dream Nodes</title>
+  <style>
+    /* Global Reset and Base Styles */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+        'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+        sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 2rem;
+    }
+
+    /* Main App Styles */
+    .app {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .app-header {
+      text-align: center;
+      color: white;
+      margin-bottom: 3rem;
+    }
+
+    .app-header h1 {
+      font-size: 3rem;
+      margin: 0;
+      font-weight: 700;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .subtitle {
+      font-size: 1.2rem;
+      margin-top: 0.5rem;
+      opacity: 0.9;
+    }
+
+    /* Dream Input Styles */
+    .dream-input {
+      background: white;
+      border-radius: 12px;
+      padding: 2rem;
+      margin-bottom: 3rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .dream-input h2 {
+      margin-top: 0;
+      color: #333;
+      font-size: 1.5rem;
+    }
+
+    .dream-textarea {
+      width: 100%;
+      padding: 1rem;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-family: inherit;
+      resize: vertical;
+      transition: border-color 0.3s;
+      box-sizing: border-box;
+    }
+
+    .dream-textarea:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .dream-textarea:disabled {
+      background-color: #f5f5f5;
+      cursor: not-allowed;
+    }
+
+    .submit-button {
+      margin-top: 1rem;
+      padding: 0.75rem 2rem;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .submit-button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .submit-button:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .submit-button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Dreams Section */
+    .dreams-section {
+      background: white;
+      border-radius: 12px;
+      padding: 2rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .dreams-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .dreams-header h2 {
+      margin: 0;
+      color: #333;
+      font-size: 1.5rem;
+    }
+
+    .clear-button {
+      padding: 0.5rem 1rem;
+      background: #ff4757;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .clear-button:hover {
+      background: #ff3838;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem;
+      color: #999;
+    }
+
+    .empty-hint {
+      font-size: 0.9rem;
+      margin-top: 0.5rem;
+    }
+
+    /* Dreams Grid */
+    .dreams-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+
+    /* Dream Card Styles */
+    .dream-card {
+      background: #f8f9fa;
+      border-radius: 8px;
+      padding: 1.5rem;
+      border-left: 4px solid #667eea;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .dream-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .dream-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .dream-type-badge {
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .dream-type-surreal {
+      background: #a29bfe;
+      color: white;
+    }
+
+    .dream-type-memory {
+      background: #fd79a8;
+      color: white;
+    }
+
+    .dream-type-anxiety {
+      background: #e17055;
+      color: white;
+    }
+
+    .dream-type-fantasy {
+      background: #00b894;
+      color: white;
+    }
+
+    .dream-type-unknown {
+      background: #b2bec3;
+      color: white;
+    }
+
+    .dream-date {
+      font-size: 0.85rem;
+      color: #666;
+    }
+
+    .dream-text {
+      color: #333;
+      line-height: 1.6;
+      margin-bottom: 1rem;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .dream-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+      align-items: center;
+    }
+
+    .tags-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #666;
+      margin-right: 0.25rem;
+    }
+
+    .tag {
+      padding: 0.25rem 0.75rem;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    .tag-keyword {
+      background: #e3f2fd;
+      color: #1976d2;
+    }
+
+    .tag-emotion {
+      background: #fce4ec;
+      color: #c2185b;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      body {
+        padding: 1rem;
+      }
+
+      .app-header h1 {
+        font-size: 2rem;
+      }
+
+      .dreams-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .dream-input,
+      .dreams-section {
+        padding: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <h1>Dream Nodes</h1>
+      <p class="subtitle">Capture and explore your dreams</p>
+    </header>
+
+    <main class="app-main">
+      <form class="dream-input" id="dreamForm">
+        <h2>Record Your Dream</h2>
+        <textarea
+          id="dreamTextarea"
+          placeholder="Describe your dream here... What happened? How did you feel?"
+          rows="6"
+          class="dream-textarea"
+        ></textarea>
+        <button type="submit" class="submit-button" id="submitButton">
+          Save Dream
+        </button>
+      </form>
+      
+      <section class="dreams-section">
+        <div class="dreams-header">
+          <h2 id="dreamsCount">Your Dreams (0)</h2>
+          <button id="clearButton" class="clear-button" style="display: none;" title="Clear all dreams">
+            Clear All
+          </button>
+        </div>
+        
+        <div id="emptyState" class="empty-state">
+          <p>No dreams recorded yet.</p>
+          <p class="empty-hint">Start by describing a dream above!</p>
+        </div>
+        
+        <div id="dreamsGrid" class="dreams-grid" style="display: none;"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // Emotion keywords mapping
+    const EMOTION_KEYWORDS = {
+      fear: ['fear', 'afraid', 'scared', 'terrified', 'panic', 'anxiety', 'worried', 'dread', 'horror'],
+      joy: ['happy', 'joy', 'excited', 'elated', 'bliss', 'cheerful', 'delighted', 'euphoria'],
+      sadness: ['sad', 'depressed', 'melancholy', 'grief', 'sorrow', 'tears', 'crying', 'lonely'],
+      anger: ['angry', 'rage', 'furious', 'mad', 'irritated', 'annoyed', 'frustrated'],
+      nostalgia: ['nostalgia', 'memory', 'remember', 'past', 'childhood', 'old', 'reminisce', 'longing'],
+      confusion: ['confused', 'lost', 'unclear', 'uncertain', 'bewildered', 'disoriented'],
+      peace: ['calm', 'peaceful', 'serene', 'tranquil', 'relaxed', 'content', 'zen'],
+      surprise: ['surprised', 'shocked', 'amazed', 'astonished', 'unexpected', 'wow']
+    };
+
+    // Dream type indicators
+    const DREAM_TYPE_INDICATORS = {
+      surreal: ['surreal', 'weird', 'strange', 'bizarre', 'unreal', 'impossible', 'distorted', 'abstract'],
+      memory: ['remember', 'memory', 'past', 'childhood', 'old', 'used to', 'back then', 'reminisce'],
+      anxiety: ['anxiety', 'stress', 'worried', 'nervous', 'panic', 'pressure', 'deadline', 'test', 'exam'],
+      fantasy: ['magic', 'fantasy', 'dragon', 'wizard', 'fairy', 'enchanted', 'superhero', 'powers', 'mythical'],
+      unknown: []
+    };
+
+    // Stop words for keyword extraction
+    const STOP_WORDS = new Set([
+      'the', 'a', 'an', 'and', 'or', 'but', 'in', 'on', 'at', 'to', 'for', 'of', 'with',
+      'by', 'from', 'as', 'is', 'was', 'were', 'be', 'been', 'being', 'have', 'has', 'had',
+      'do', 'does', 'did', 'will', 'would', 'could', 'should', 'may', 'might', 'must',
+      'i', 'you', 'he', 'she', 'it', 'we', 'they', 'this', 'that', 'these', 'those',
+      'am', 'are', 'was', 'were', 'been', 'being', 'have', 'has', 'had', 'having'
+    ]);
+
+    const STORAGE_KEY = 'dreamNodes';
+    
+    // Google Apps Script 웹 앱 URL
+    const GOOGLE_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyCusCnOkJmwJyBFd4U650mVOFnRH3Zn1E45EdDZOxCtx2sT6xE2PY4u8deDFU1ygO4EA/exec';
+    const USE_GOOGLE_SHEETS = true; // Google Sheets 사용 여부
+
+    // Google Sheets에 저장하는 함수 (CORS 문제 해결을 위해 GET 방식 사용)
+    async function saveDreamNodeToSheets(dreamNode) {
+      if (!USE_GOOGLE_SHEETS || !GOOGLE_APPS_SCRIPT_URL) {
+        return { success: false, error: 'Google Sheets not configured' };
+      }
+
+      try {
+        // CORS 문제를 피하기 위해 동적 script 태그 사용 (JSONP 방식)
+        // 또는 form submit 방식 사용
+        return new Promise((resolve, reject) => {
+          // 이미지 태그를 사용하여 GET 요청 (CORS 제한 없음)
+          const img = document.createElement('img');
+          const encodedData = encodeURIComponent(JSON.stringify(dreamNode));
+          const requestUrl = `${GOOGLE_APPS_SCRIPT_URL}?data=${encodedData}`;
+          
+          // 디버깅: 요청 URL 출력 (데이터가 너무 길면 잘림)
+          console.log('Sending request to Google Sheets:', GOOGLE_APPS_SCRIPT_URL);
+          console.log('Dream data:', dreamNode);
+          
+          img.src = requestUrl;
+          img.style.display = 'none';
+          
+          let resolved = false;
+          
+          // 안전하게 이미지 제거하는 함수
+          const safeRemove = () => {
+            try {
+              // remove() 메서드 사용 (더 안전함)
+              if (img && img.parentNode) {
+                img.remove();
+              }
+            } catch (e) {
+              // 이미 제거되었거나 오류 발생 시 무시
+              // 오류를 콘솔에 출력하지 않음
+            }
+          };
+          
+          img.onload = function() {
+            if (!resolved) {
+              resolved = true;
+              safeRemove();
+              resolve({ success: true, message: 'Dream saved successfully' });
+            }
+          };
+          
+          img.onerror = function() {
+            if (!resolved) {
+              resolved = true;
+              safeRemove();
+              // 에러가 나도 데이터는 저장될 수 있으므로 성공으로 간주
+              resolve({ success: true, message: 'Dream saved (async)' });
+            }
+          };
+          
+          document.body.appendChild(img);
+          
+          // 타임아웃 설정
+          setTimeout(() => {
+            if (!resolved) {
+              resolved = true;
+              safeRemove();
+              resolve({ success: true, message: 'Dream saved (async)' });
+            }
+          }, 3000);
+        });
+      } catch (error) {
+        console.error('Error saving to Google Sheets:', error);
+        return { success: false, error: error.message };
+      }
+    }
+
+    // Metadata extraction functions
+    function extractEmotions(text) {
+      const lowerText = text.toLowerCase();
+      const detectedEmotions = [];
+
+      for (const [emotion, keywords] of Object.entries(EMOTION_KEYWORDS)) {
+        const found = keywords.some(keyword => lowerText.includes(keyword));
+        if (found) {
+          detectedEmotions.push(emotion);
+        }
+      }
+
+      return detectedEmotions.length > 0 ? detectedEmotions : ['neutral'];
+    }
+
+    function extractKeywords(text) {
+      const words = text
+        .toLowerCase()
+        .replace(/[^\w\s]/g, ' ')
+        .split(/\s+/)
+        .filter(word => word.length >= 3 && !STOP_WORDS.has(word));
+
+      const uniqueWords = [...new Set(words)];
+      return uniqueWords.slice(0, 5);
+    }
+
+    function extractDreamType(text) {
+      const lowerText = text.toLowerCase();
+      const typeScores = {};
+
+      for (const [type, indicators] of Object.entries(DREAM_TYPE_INDICATORS)) {
+        if (type === 'unknown') continue;
+        
+        typeScores[type] = indicators.reduce((score, indicator) => {
+          return score + (lowerText.includes(indicator) ? 1 : 0);
+        }, 0);
+      }
+
+      const maxScore = Math.max(...Object.values(typeScores));
+      
+      if (maxScore === 0) {
+        return 'unknown';
+      }
+
+      for (const [type, score] of Object.entries(typeScores)) {
+        if (score === maxScore) {
+          return type;
+        }
+      }
+
+      return 'unknown';
+    }
+
+    function extractMetadata(text) {
+      if (!text || text.trim().length === 0) {
+        return {
+          emotions: ['neutral'],
+          keywords: [],
+          dreamType: 'unknown'
+        };
+      }
+
+      return {
+        emotions: extractEmotions(text),
+        keywords: extractKeywords(text),
+        dreamType: extractDreamType(text)
+      };
+    }
+
+    // Storage functions
+    function loadDreamNodes() {
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored) {
+          return JSON.parse(stored);
+        }
+      } catch (error) {
+        console.error('Error loading dream nodes:', error);
+      }
+      return [];
+    }
+
+    async function saveDreamNode(dreamNode) {
+      // 항상 localStorage에 저장 (오프라인 지원)
+      try {
+        const nodes = loadDreamNodes();
+        nodes.push(dreamNode);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(nodes));
+      } catch (error) {
+        console.error('Error saving to localStorage:', error);
+      }
+
+      // Google Sheets에도 저장 (설정된 경우)
+      if (USE_GOOGLE_SHEETS) {
+        try {
+          const result = await saveDreamNodeToSheets(dreamNode);
+          if (result.success) {
+            console.log('Dream saved to Google Sheets successfully');
+          } else {
+            console.warn('Failed to save to Google Sheets:', result.error);
+          }
+        } catch (error) {
+          console.error('Error saving to Google Sheets:', error);
+        }
+      }
+    }
+
+    function saveAllDreamNodes(nodes) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(nodes));
+      } catch (error) {
+        console.error('Error saving all dream nodes:', error);
+      }
+    }
+
+    // UI functions
+    function formatDate(isoString) {
+      const date = new Date(isoString);
+      return date.toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    function renderDreamCard(dreamNode) {
+      return `
+        <div class="dream-card">
+          <div class="dream-header">
+            <span class="dream-type-badge dream-type-${dreamNode.dreamType}">
+              ${dreamNode.dreamType}
+            </span>
+            <span class="dream-date">${formatDate(dreamNode.createdAt)}</span>
+          </div>
+          
+          <p class="dream-text">${escapeHtml(dreamNode.rawText)}</p>
+          
+          ${dreamNode.keywords.length > 0 ? `
+            <div class="dream-tags">
+              <span class="tags-label">Keywords:</span>
+              ${dreamNode.keywords.map(keyword => 
+                `<span class="tag tag-keyword">${escapeHtml(keyword)}</span>`
+              ).join('')}
+            </div>
+          ` : ''}
+          
+          ${dreamNode.emotions.length > 0 ? `
+            <div class="dream-tags">
+              <span class="tags-label">Emotions:</span>
+              ${dreamNode.emotions.map(emotion => 
+                `<span class="tag tag-emotion">${escapeHtml(emotion)}</span>`
+              ).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function renderDreams() {
+      const dreams = loadDreamNodes();
+      const sorted = dreams.sort((a, b) => 
+        new Date(b.createdAt) - new Date(a.createdAt)
+      );
+
+      const dreamsGrid = document.getElementById('dreamsGrid');
+      const emptyState = document.getElementById('emptyState');
+      const dreamsCount = document.getElementById('dreamsCount');
+      const clearButton = document.getElementById('clearButton');
+
+      dreamsCount.textContent = `Your Dreams (${sorted.length})`;
+
+      if (sorted.length === 0) {
+        emptyState.style.display = 'block';
+        dreamsGrid.style.display = 'none';
+        clearButton.style.display = 'none';
+      } else {
+        emptyState.style.display = 'none';
+        dreamsGrid.style.display = 'grid';
+        clearButton.style.display = 'block';
+        dreamsGrid.innerHTML = sorted.map(renderDreamCard).join('');
+      }
+    }
+
+    // Event listeners
+    document.getElementById('dreamForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const textarea = document.getElementById('dreamTextarea');
+      const dreamText = textarea.value.trim();
+      
+      if (!dreamText) {
+        return;
+      }
+
+      const submitButton = document.getElementById('submitButton');
+      submitButton.disabled = true;
+      submitButton.textContent = 'Saving...';
+
+      // Extract metadata
+      const metadata = extractMetadata(dreamText);
+
+      // Create dream node
+      const dreamNode = {
+        id: Date.now().toString(),
+        rawText: dreamText,
+        emotions: metadata.emotions,
+        keywords: metadata.keywords,
+        dreamType: metadata.dreamType,
+        createdAt: new Date().toISOString()
+      };
+
+      // Save and render (async)
+      await saveDreamNode(dreamNode);
+      renderDreams();
+
+      // Reset form
+      textarea.value = '';
+      submitButton.disabled = false;
+      submitButton.textContent = 'Save Dream';
+    });
+
+    document.getElementById('clearButton').addEventListener('click', () => {
+      if (confirm('Are you sure you want to delete all dreams? This cannot be undone.')) {
+        saveAllDreamNodes([]);
+        renderDreams();
+      }
+    });
+
+    // Initial render
+    renderDreams();
+  </script>
+</body>
+</html>
+
